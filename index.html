@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -81,7 +80,7 @@
         <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 bg-brandOrangeSoft border border-brandOrange/30 text-brandBrown px-4 py-2 rounded-full text-xs sm:text-sm font-bold">
           <span>📋 Atendimento sob encomenda</span>
           <span class="text-brandOrange">•</span>
-          <span class="text-brandOrange">Pedido mínimo: 20 peças</span>
+          <span class="text-brandOrange">Pedido mínimo: 20 peças por item</span>
         </div>
       </div>
     </div>
@@ -149,8 +148,8 @@
           <span class="w-8 h-8 rounded-full bg-brandBrown text-white flex items-center justify-center font-bold text-sm">2</span>
           <h2 class="text-lg sm:text-xl font-extrabold text-brandBrown">Nossos Salgados</h2>
         </div>
-        <span class="text-xs font-semibold text-brandBrown/70 bg-brandCream px-3 py-1 rounded-full">
-          Informe a quantidade de cada item
+        <span class="text-xs font-bold text-brandOrange bg-brandOrangeSoft px-3 py-1 rounded-full">
+          Pedido mínimo: 20 peças por item
         </span>
       </div>
 
@@ -165,8 +164,8 @@
           <span class="w-8 h-8 rounded-full bg-brandOrange text-white flex items-center justify-center font-bold text-sm">3</span>
           <h2 class="text-lg sm:text-xl font-extrabold text-brandBrown">Pãezinhos com Recheios Especiais</h2>
         </div>
-        <span class="text-xs font-semibold text-brandOrange bg-brandOrangeSoft px-3 py-1 rounded-full">
-          Sabores especiais
+        <span class="text-xs font-bold text-brandOrange bg-brandOrangeSoft px-3 py-1 rounded-full">
+          Pedido mínimo: 20 peças por item
         </span>
       </div>
 
@@ -206,9 +205,9 @@
           </span>
         </div>
 
-        <!-- Aviso dinâmico de pedido mínimo -->
+        <!-- Aviso dinâmico de pedido mínimo por item -->
         <span id="minOrderStatus" class="text-xs font-bold text-brandOrange text-right">
-          Faltam 20 peças (mínimo: 20)
+          Pedido mínimo: 20 peças por item
         </span>
       </div>
 
@@ -241,7 +240,7 @@
   <script>
     // Número oficial da Salgados da Lu (DDD 71 + número)
     const WHATSAPP_NUMBER = '5571982396350';
-    const MIN_PIECES = 20;
+    const MIN_PIECES_PER_ITEM = 20;
 
     // Catálogo de itens organizados por categoria
     const MENU_DATA = {
@@ -259,6 +258,8 @@
         { id: 'kibe', name: 'Kibe' },
         { id: 'risoles_frango', name: 'Risoles de Frango' },
         { id: 'risoles_carne', name: 'Risoles de Carne' },
+        { id: 'boliviano', name: 'Boliviano' },
+        { id: 'camarao_de_capote', name: 'Camarão de capote' },
       ],
       paezinhos: [
         { id: 'pao_calabresa', name: 'Calabresa Cremosa' },
@@ -305,6 +306,29 @@
     }
 
     /**
+     * Retorna todos os itens do cardápio com suas respectivas categorias
+     */
+    function getAllMenuItems() {
+      return [
+        ...MENU_DATA.salgados.map((item) => ({ ...item, label: item.name })),
+        ...MENU_DATA.paezinhos.map((item) => ({ ...item, label: `Pãozinho (${item.name})` })),
+      ];
+    }
+
+    /**
+     * Retorna os itens selecionados (> 0) que ainda não atingiram o mínimo por item
+     */
+    function getInvalidSelectedItems() {
+      return getAllMenuItems()
+        .filter((item) => (quantities[item.id] || 0) > 0 && (quantities[item.id] || 0) < MIN_PIECES_PER_ITEM)
+        .map((item) => ({
+          ...item,
+          qty: quantities[item.id] || 0,
+          missing: MIN_PIECES_PER_ITEM - (quantities[item.id] || 0),
+        }));
+    }
+
+    /**
      * Renderiza uma lista de itens de menu dentro do container especificado
      */
     function renderMenuGroup(items, containerId) {
@@ -317,9 +341,14 @@
         const row = document.createElement('div');
         row.className = 'py-3.5 flex items-center justify-between gap-3';
         row.innerHTML = `
-          <label for="qty_${item.id}" class="text-sm sm:text-base font-semibold text-brandBrown leading-snug cursor-pointer flex-1">
-            ${item.name}
-          </label>
+          <div class="flex-1 min-w-0">
+            <label for="qty_${item.id}" class="block text-sm sm:text-base font-semibold text-brandBrown leading-snug cursor-pointer">
+              ${item.name}
+            </label>
+            <span id="hint_${item.id}" class="block text-[11px] font-medium text-brandBrown/60 mt-0.5">
+              Mínimo: ${MIN_PIECES_PER_ITEM} peças
+            </span>
+          </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -358,21 +387,49 @@
     }
 
     /**
-     * Atualiza a quantidade de um item e recalcula o resumo
+     * Atualiza a quantidade de um item, seu indicador individual e recalcula o resumo
      */
     function updateItemQuantity(itemId, newValue) {
       const parsed = Math.max(0, Math.min(999, parseInt(newValue, 10) || 0));
       quantities[itemId] = parsed;
 
       const input = document.getElementById(`qty_${itemId}`);
+      const hint = document.getElementById(`hint_${itemId}`);
+
       if (input) {
         input.value = parsed;
-        if (parsed > 0) {
-          input.classList.add('border-brandOrange', 'bg-brandOrangeSoft/40');
-          input.classList.remove('border-brandBrown/20', 'bg-white');
-        } else {
-          input.classList.remove('border-brandOrange', 'bg-brandOrangeSoft/40');
+        input.classList.remove(
+          'border-brandOrange',
+          'bg-brandOrangeSoft/40',
+          'border-amber-500',
+          'bg-amber-50',
+          'border-emerald-600',
+          'bg-emerald-50/50',
+          'border-brandBrown/20',
+          'bg-white'
+        );
+
+        if (parsed === 0) {
           input.classList.add('border-brandBrown/20', 'bg-white');
+        } else if (parsed < MIN_PIECES_PER_ITEM) {
+          input.classList.add('border-amber-500', 'bg-amber-50');
+        } else {
+          input.classList.add('border-emerald-600', 'bg-emerald-50/50');
+        }
+      }
+
+      if (hint) {
+        hint.classList.remove('text-brandBrown/60', 'text-amber-700', 'text-emerald-700');
+        if (parsed === 0) {
+          hint.textContent = `Pedido mínimo: ${MIN_PIECES_PER_ITEM} peças por item`;
+          hint.classList.add('text-brandBrown/60');
+        } else if (parsed < MIN_PIECES_PER_ITEM) {
+          const faltam = MIN_PIECES_PER_ITEM - parsed;
+          hint.textContent = `Faltam ${faltam} ${faltam === 1 ? 'peça' : 'peças'} (mín. ${MIN_PIECES_PER_ITEM} peças por item)`;
+          hint.classList.add('text-amber-700');
+        } else {
+          hint.textContent = `✓ Pedido mínimo: ${MIN_PIECES_PER_ITEM} peças por item atingido`;
+          hint.classList.add('text-emerald-700');
         }
       }
 
@@ -388,24 +445,28 @@
 
     function updateSummaryBar() {
       const total = getTotalPieces();
+      const selectedCount = getAllMenuItems().filter((item) => (quantities[item.id] || 0) > 0).length;
+      const invalidItems = getInvalidSelectedItems();
       const badge = document.getElementById('totalPiecesBadge');
       const status = document.getElementById('minOrderStatus');
 
       badge.textContent = `${total} ${total === 1 ? 'peça' : 'peças'}`;
 
-      if (total >= MIN_PIECES) {
-        badge.classList.remove('bg-brandBrown');
-        badge.classList.add('bg-emerald-700');
-        status.textContent = '✅ Pedido mínimo atingido!';
-        status.classList.remove('text-brandOrange');
-        status.classList.add('text-emerald-700');
-      } else {
+      badge.classList.remove('bg-brandBrown', 'bg-emerald-700', 'bg-amber-600');
+      status.classList.remove('text-brandOrange', 'text-emerald-700', 'text-amber-700');
+
+      if (selectedCount === 0) {
         badge.classList.add('bg-brandBrown');
-        badge.classList.remove('bg-emerald-700');
-        const remaining = MIN_PIECES - total;
-        status.textContent = `Faltam ${remaining} ${remaining === 1 ? 'peça' : 'peças'} (mínimo: ${MIN_PIECES})`;
+        status.textContent = `Pedido mínimo: ${MIN_PIECES_PER_ITEM} peças por item`;
         status.classList.add('text-brandOrange');
-        status.classList.remove('text-emerald-700');
+      } else if (invalidItems.length > 0) {
+        badge.classList.add('bg-amber-600');
+        status.textContent = `${invalidItems.length} ${invalidItems.length === 1 ? 'item abaixo' : 'itens abaixo'} do mín. de ${MIN_PIECES_PER_ITEM} peças/item`;
+        status.classList.add('text-amber-700');
+      } else {
+        badge.classList.add('bg-emerald-700');
+        status.textContent = `✓ ${selectedCount} ${selectedCount === 1 ? 'item selecionado' : 'itens selecionados'} (mín. ${MIN_PIECES_PER_ITEM} peças/item)`;
+        status.classList.add('text-emerald-700');
       }
     }
 
@@ -427,6 +488,7 @@
       const pickupTime = document.getElementById('pickupTime').value;
       const notes = document.getElementById('orderNotes').value.trim();
       const totalPieces = getTotalPieces();
+      const invalidItems = getInvalidSelectedItems();
 
       if (!customerName) {
         showFeedback('Por favor, informe o nome do cliente antes de enviar.', 'error');
@@ -440,9 +502,20 @@
         return null;
       }
 
-      if (totalPieces < MIN_PIECES) {
+      if (totalPieces === 0) {
         showFeedback(
-          `O pedido mínimo é de ${MIN_PIECES} peças. Você selecionou ${totalPieces} ${totalPieces === 1 ? 'peça' : 'peças'} até o momento.`,
+          `Selecione pelo menos um item com pedido mínimo de ${MIN_PIECES_PER_ITEM} peças por item.`,
+          'warning'
+        );
+        return null;
+      }
+
+      if (invalidItems.length > 0) {
+        const details = invalidItems
+          .map((item) => `${item.label} (${item.qty} de ${MIN_PIECES_PER_ITEM} peças/item)`)
+          .join(', ');
+        showFeedback(
+          `Pedido mínimo: ${MIN_PIECES_PER_ITEM} peças por item. Ajuste os itens abaixo do mínimo: ${details}.`,
           'warning'
         );
         return null;
@@ -450,14 +523,15 @@
 
       const selectedSalgados = MENU_DATA.salgados
         .filter((item) => quantities[item.id] > 0)
-        .map((item) => `• ${quantities[item.id]}x ${item.name}`);
+        .map((item) => `• ${quantities[item.id]}x ${item.name} _(mín. ${MIN_PIECES_PER_ITEM} peças/item ✓)_`);
 
       const selectedPaezinhos = MENU_DATA.paezinhos
         .filter((item) => quantities[item.id] > 0)
-        .map((item) => `• ${quantities[item.id]}x Pãozinho (${item.name})`);
+        .map((item) => `• ${quantities[item.id]}x Pãozinho (${item.name}) _(mín. ${MIN_PIECES_PER_ITEM} peças/item ✓)_`);
 
       const lines = [
         '🥟 *NOVO PEDIDO DE ENCOMENDA – SALGADOS DA LU*',
+        `_Pedido mínimo: ${MIN_PIECES_PER_ITEM} peças por item_`,
         '',
         `👤 *Cliente:* ${customerName}`,
         `📅 *Data da retirada:* ${formatDateBR(pickupDate)}`,
@@ -467,7 +541,7 @@
         lines.push(`⏰ *Horário previsto:* ${pickupTime}`);
       }
 
-      lines.push('', '📝 *Itens do Pedido:*');
+      lines.push('', `📝 *Itens do Pedido (pedido mínimo: ${MIN_PIECES_PER_ITEM} peças por item):*`);
 
       if (selectedSalgados.length > 0) {
         lines.push(...selectedSalgados);
@@ -475,11 +549,11 @@
 
       if (selectedPaezinhos.length > 0) {
         if (selectedSalgados.length > 0) lines.push('');
-        lines.push('🥖 *Pãezinhos com Recheios Especiais:*');
+        lines.push(`🥖 *Pãezinhos com Recheios Especiais (pedido mínimo: ${MIN_PIECES_PER_ITEM} peças por item):*`);
         lines.push(...selectedPaezinhos);
       }
 
-      lines.push('', `📦 *Total:* ${totalPieces} peças`);
+      lines.push('', `📦 *Total geral:* ${totalPieces} peças`);
 
       if (notes) {
         lines.push('', `💬 *Observações:* ${notes}`);
