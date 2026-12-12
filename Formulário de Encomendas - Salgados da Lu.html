@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salgados da Lu - Formulário de Encomenda</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fontes Google: Inter e Pacifico para assinatura artesanal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandCream: '#FDF6EC',
+            brandCard: '#FFFDF9',
+            brandBrown: '#4A1C0D',
+            brandOrange: '#E86A17',
+            brandOrangeSoft: '#FDE8D7',
+            brandWhatsapp: '#25D366',
+            brandWhatsappDark: '#1EBE5D',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            script: ['Pacifico', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-brandCream text-brandBrown font-sans antialiased selection:bg-brandOrange selection:text-white pb-40">
+  <!-- Faixa superior decorativa estilo toalha quadriculada suave -->
+  <div class="h-3 w-full bg-gradient-to-r from-brandBrown via-brandOrange to-brandBrown"></div>
+
+  <!-- Cabeçalho com Logomarca e Identidade Visual -->
+  <header class="max-w-2xl mx-auto px-4 pt-6 pb-4 text-center">
+    <div class="bg-brandCard border-2 border-brandBrown/15 rounded-3xl p-5 sm:p-7 shadow-sm relative overflow-hidden">
+      <!-- Logomarca estilizada em SVG + Tipografia -->
+      <div class="flex flex-col items-center justify-center">
+        <div class="relative inline-flex items-center justify-center">
+          <!-- Chapéu de Chef + Corações Laranja SVG -->
+          <svg class="w-64 sm:w-72 h-auto" viewBox="0 0 360 135" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logomarca Salgados da Lu">
+            <!-- Chapéu de chef à esquerda -->
+            <g transform="translate(18, 8) rotate(-12)">
+              <path d="M18 38C10 38 4 31 4 23C4 16 9 10 16 9C19 3 26 0 33 0C40 0 47 3 50 9C57 10 62 16 62 23C62 31 56 38 48 38L46 50H20L18 38Z" fill="#FDF6EC" stroke="#4A1C0D" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M21 44H45" stroke="#4A1C0D" stroke-width="3" stroke-linecap="round"/>
+            </g>
+
+            <!-- Coração laranja esquerdo -->
+            <path d="M110 24C107 18 99 18 99 25C99 31 110 39 110 39C110 39 121 31 121 25C121 18 113 18 110 24Z" fill="#E86A17"/>
+
+            <!-- Arabesco superior laranja -->
+            <path d="M138 25C162 12 204 12 225 24" stroke="#E86A17" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="136" cy="26" r="2.5" fill="#E86A17"/>
+
+            <!-- Coração laranja direito -->
+            <path d="M292 26C288 18 278 18 278 27C278 35 292 45 292 45C292 45 306 35 306 27C306 18 296 18 292 26Z" fill="#E86A17"/>
+
+            <!-- Texto principal da marca -->
+            <text x="180" y="88" text-anchor="middle" fill="#4A1C0D" font-family="Pacifico, cursive" font-size="44" letter-spacing="0.5">
+              Salgados da Lu
+            </text>
+
+            <!-- Traço decorativo inferior e coração -->
+            <path d="M62 118C105 114 142 114 164 116" stroke="#E86A17" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M180 113C177 108 170 108 170 114C170 119 180 126 180 126C180 126 190 119 190 114C190 108 183 108 180 113Z" stroke="#4A1C0D" stroke-width="2.2" fill="none"/>
+            <path d="M196 116C218 114 255 114 298 118" stroke="#E86A17" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <p class="text-brandBrown font-semibold italic text-base sm:text-lg -mt-2">
+          Sabor e qualidade em cada mordida!
+        </p>
+
+        <!-- Selo de pedido mínimo e atendimento -->
+        <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 bg-brandOrangeSoft border border-brandOrange/30 text-brandBrown px-4 py-2 rounded-full text-xs sm:text-sm font-bold">
+          <span>📋 Atendimento sob encomenda</span>
+          <span class="text-brandOrange">•</span>
+          <span class="text-brandOrange">Pedido mínimo: 20 peças</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal do Formulário -->
+  <main class="max-w-2xl mx-auto px-4 space-y-6">
+    <!-- Caixa de Feedback / Alerta Inline (substitui alert()) -->
+    <div id="feedbackBanner" class="hidden rounded-2xl p-4 border text-sm font-medium transition-all" role="alert"></div>
+
+    <!-- Seção 1: Dados da Encomenda -->
+    <section class="bg-brandCard border border-brandBrown/15 rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="w-8 h-8 rounded-full bg-brandBrown text-white flex items-center justify-center font-bold text-sm">1</span>
+        <h2 class="text-lg sm:text-xl font-extrabold text-brandBrown">Dados da Encomenda</h2>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Nome do Cliente -->
+        <div>
+          <label for="customerName" class="block text-sm font-bold text-brandBrown mb-1.5">
+            Nome do cliente <span class="text-brandOrange">*</span>
+          </label>
+          <input
+            type="text"
+            id="customerName"
+            placeholder="Digite seu nome completo"
+            required
+            class="w-full rounded-2xl border-2 border-brandBrown/20 bg-white px-4 py-3 text-base text-brandBrown placeholder:text-brandBrown/40 focus:border-brandOrange focus:outline-none transition"
+          />
+        </div>
+
+        <!-- Data e Horário da Retirada -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pickupDate" class="block text-sm font-bold text-brandBrown mb-1.5">
+              Data da retirada <span class="text-brandOrange">*</span>
+            </label>
+            <input
+              type="date"
+              id="pickupDate"
+              required
+              class="w-full rounded-2xl border-2 border-brandBrown/20 bg-white px-4 py-3 text-base text-brandBrown focus:border-brandOrange focus:outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="pickupTime" class="block text-sm font-bold text-brandBrown mb-1.5">
+              Horário previsto <span class="text-xs font-normal text-brandBrown/60">(opcional)</span>
+            </label>
+            <input
+              type="time"
+              id="pickupTime"
+              class="w-full rounded-2xl border-2 border-brandBrown/20 bg-white px-4 py-3 text-base text-brandBrown focus:border-brandOrange focus:outline-none transition"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 2: Nossos Salgados -->
+    <section class="bg-brandCard border border-brandBrown/15 rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-brandBrown text-white flex items-center justify-center font-bold text-sm">2</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-brandBrown">Nossos Salgados</h2>
+        </div>
+        <span class="text-xs font-semibold text-brandBrown/70 bg-brandCream px-3 py-1 rounded-full">
+          Informe a quantidade de cada item
+        </span>
+      </div>
+
+      <!-- Lista renderizada via JavaScript -->
+      <div id="salgadosList" class="divide-y divide-brandBrown/10"></div>
+    </section>
+
+    <!-- Seção 3: Pãezinhos com Recheios Especiais -->
+    <section class="bg-brandCard border border-brandBrown/15 rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-brandOrange text-white flex items-center justify-center font-bold text-sm">3</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-brandBrown">Pãezinhos com Recheios Especiais</h2>
+        </div>
+        <span class="text-xs font-semibold text-brandOrange bg-brandOrangeSoft px-3 py-1 rounded-full">
+          Sabores especiais
+        </span>
+      </div>
+
+      <!-- Lista renderizada via JavaScript -->
+      <div id="paezinhosList" class="divide-y divide-brandBrown/10"></div>
+    </section>
+
+    <!-- Seção 4: Observações ou Itens Personalizados -->
+    <section class="bg-brandCard border border-brandBrown/15 rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="w-8 h-8 rounded-full bg-brandBrown text-white flex items-center justify-center font-bold text-sm">4</span>
+        <h2 class="text-lg sm:text-xl font-extrabold text-brandBrown">
+          Observações ou itens personalizados
+        </h2>
+      </div>
+      <p class="text-xs text-brandBrown/70 mb-2">
+        Opcional: informe detalhes como forma de entrega/retirada, embalagem separada ou alguma observação especial.
+      </p>
+      <textarea
+        id="orderNotes"
+        rows="3"
+        placeholder="Ex.: Embalar os pãezinhos separados, retirada às 15h..."
+        class="w-full rounded-2xl border-2 border-brandBrown/20 bg-white px-4 py-3 text-base text-brandBrown placeholder:text-brandBrown/40 focus:border-brandOrange focus:outline-none transition"
+      ></textarea>
+    </section>
+  </main>
+
+  <!-- Barra Fixa Inferior de Resumo e Envio -->
+  <footer class="fixed bottom-0 inset-x-0 bg-brandCard/95 backdrop-blur-md border-t-2 border-brandBrown/15 shadow-2xl z-40">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <!-- Linha de contagem e validação em tempo real -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xs sm:text-sm font-semibold text-brandBrown/80">Total selecionado:</span>
+          <span id="totalPiecesBadge" class="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-extrabold bg-brandBrown text-white">
+            0 peças
+          </span>
+        </div>
+
+        <!-- Aviso dinâmico de pedido mínimo -->
+        <span id="minOrderStatus" class="text-xs font-bold text-brandOrange text-right">
+          Faltam 20 peças (mínimo: 20)
+        </span>
+      </div>
+
+      <!-- Botões de Ação -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button
+          type="button"
+          id="sendWhatsappBtn"
+          class="flex-1 bg-brandWhatsapp hover:bg-brandWhatsappDark active:scale-[0.99] text-white font-extrabold text-sm sm:text-base py-3.5 px-5 rounded-2xl shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <!-- Ícone WhatsApp SVG -->
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.89-9.88 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/>
+          </svg>
+          <span>Enviar Pedido no WhatsApp</span>
+        </button>
+
+        <button
+          type="button"
+          id="copyOrderBtn"
+          class="sm:w-auto bg-brandCream hover:bg-brandOrangeSoft text-brandBrown border-2 border-brandBrown/20 font-bold text-xs sm:text-sm py-3 px-4 rounded-2xl flex items-center justify-center gap-1.5 transition cursor-pointer"
+          title="Copiar texto formatado do pedido"
+        >
+          <span>📋 Copiar Texto</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Número oficial da Salgados da Lu (DDD 71 + número)
+    const WHATSAPP_NUMBER = '5571982396350';
+    const MIN_PIECES = 20;
+
+    // Catálogo de itens organizados por categoria
+    const MENU_DATA = {
+      salgados: [
+        { id: 'pao_delicia_recheio', name: 'Pão Delícia com recheio' },
+        { id: 'pao_delicia_sem_recheio', name: 'Pão Delícia sem recheio' },
+        { id: 'empada_frango', name: 'Empada de Frango' },
+        { id: 'empada_carne', name: 'Empada de Carne' },
+        { id: 'empada_camarao', name: 'Empada de Camarão' },
+        { id: 'pastel_forno_frango', name: 'Pastel de Forno - Frango' },
+        { id: 'pastel_forno_carne', name: 'Pastel de Forno - Carne' },
+        { id: 'pastel_frito', name: 'Pastel Frito' },
+        { id: 'coxinha_frango', name: 'Coxinha de Frango' },
+        { id: 'bolinha_queijo', name: 'Bolinha de Queijo' },
+        { id: 'barquete_tropical', name: 'Barquete Tropical' },
+        { id: 'kibe', name: 'Kibe' },
+        { id: 'risoles_frango', name: 'Risoles de Frango' },
+        { id: 'risoles_carne', name: 'Risoles de Carne' },
+      ],
+      paezinhos: [
+        { id: 'pao_calabresa', name: 'Calabresa Cremosa' },
+        { id: 'pao_queijo_reino', name: 'Queijo Reino' },
+        { id: 'pao_presunto', name: 'Presunto' },
+        { id: 'pao_peito_peru', name: 'Peito de Peru' },
+        { id: 'pao_gorgonzola', name: 'Gorgonzola' },
+        { id: 'pao_nutella', name: 'Nutella' },
+        { id: 'pao_romeu_julieta', name: 'Romeu e Julieta' },
+      ],
+    };
+
+    // Estado central das quantidades selecionadas
+    const quantities = {};
+
+    /**
+     * Exibe uma mensagem visual amigável no topo (sem usar alert())
+     */
+    function showFeedback(message, type = 'error') {
+      const banner = document.getElementById('feedbackBanner');
+      banner.textContent = message;
+      banner.classList.remove(
+        'hidden',
+        'bg-red-50',
+        'border-red-300',
+        'text-red-800',
+        'bg-green-50',
+        'border-green-300',
+        'text-green-800',
+        'bg-amber-50',
+        'border-amber-300',
+        'text-amber-900'
+      );
+
+      if (type === 'success') {
+        banner.classList.add('bg-green-50', 'border-green-300', 'text-green-800');
+      } else if (type === 'warning') {
+        banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+      } else {
+        banner.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+      }
+
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /**
+     * Renderiza uma lista de itens de menu dentro do container especificado
+     */
+    function renderMenuGroup(items, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      items.forEach((item) => {
+        quantities[item.id] = 0;
+
+        const row = document.createElement('div');
+        row.className = 'py-3.5 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <label for="qty_${item.id}" class="text-sm sm:text-base font-semibold text-brandBrown leading-snug cursor-pointer flex-1">
+            ${item.name}
+          </label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-action="decrease"
+              data-id="${item.id}"
+              aria-label="Diminuir ${item.name}"
+              class="w-10 h-10 rounded-xl bg-brandCream hover:bg-brandOrangeSoft active:scale-95 border border-brandBrown/20 text-brandBrown font-extrabold text-lg flex items-center justify-center transition cursor-pointer"
+            >
+              −
+            </button>
+            <input
+              type="number"
+              id="qty_${item.id}"
+              data-id="${item.id}"
+              min="0"
+              max="999"
+              step="1"
+              value="0"
+              inputmode="numeric"
+              aria-label="Quantidade de ${item.name}"
+              class="w-16 h-10 rounded-xl border-2 border-brandBrown/20 bg-white text-center font-bold text-base text-brandBrown focus:border-brandOrange focus:outline-none"
+            />
+            <button
+              type="button"
+              data-action="increase"
+              data-id="${item.id}"
+              aria-label="Aumentar ${item.name}"
+              class="w-10 h-10 rounded-xl bg-brandOrange hover:bg-brandBrown active:scale-95 text-white font-extrabold text-lg flex items-center justify-center transition cursor-pointer"
+            >
+              +
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    /**
+     * Atualiza a quantidade de um item e recalcula o resumo
+     */
+    function updateItemQuantity(itemId, newValue) {
+      const parsed = Math.max(0, Math.min(999, parseInt(newValue, 10) || 0));
+      quantities[itemId] = parsed;
+
+      const input = document.getElementById(`qty_${itemId}`);
+      if (input) {
+        input.value = parsed;
+        if (parsed > 0) {
+          input.classList.add('border-brandOrange', 'bg-brandOrangeSoft/40');
+          input.classList.remove('border-brandBrown/20', 'bg-white');
+        } else {
+          input.classList.remove('border-brandOrange', 'bg-brandOrangeSoft/40');
+          input.classList.add('border-brandBrown/20', 'bg-white');
+        }
+      }
+
+      updateSummaryBar();
+    }
+
+    /**
+     * Calcula o total de peças e atualiza os indicadores da barra inferior
+     */
+    function getTotalPieces() {
+      return Object.values(quantities).reduce((acc, val) => acc + val, 0);
+    }
+
+    function updateSummaryBar() {
+      const total = getTotalPieces();
+      const badge = document.getElementById('totalPiecesBadge');
+      const status = document.getElementById('minOrderStatus');
+
+      badge.textContent = `${total} ${total === 1 ? 'peça' : 'peças'}`;
+
+      if (total >= MIN_PIECES) {
+        badge.classList.remove('bg-brandBrown');
+        badge.classList.add('bg-emerald-700');
+        status.textContent = '✅ Pedido mínimo atingido!';
+        status.classList.remove('text-brandOrange');
+        status.classList.add('text-emerald-700');
+      } else {
+        badge.classList.add('bg-brandBrown');
+        badge.classList.remove('bg-emerald-700');
+        const remaining = MIN_PIECES - total;
+        status.textContent = `Faltam ${remaining} ${remaining === 1 ? 'peça' : 'peças'} (mínimo: ${MIN_PIECES})`;
+        status.classList.add('text-brandOrange');
+        status.classList.remove('text-emerald-700');
+      }
+    }
+
+    /**
+     * Formata data ISO (YYYY-MM-DD) para padrão brasileiro (DD/MM/YYYY)
+     */
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '';
+      const [year, month, day] = isoDate.split('-');
+      return `${day}/${month}/${year}`;
+    }
+
+    /**
+     * Valida campos obrigatórios e monta o texto formatado para o WhatsApp
+     */
+    function buildFormattedOrderMessage() {
+      const customerName = document.getElementById('customerName').value.trim();
+      const pickupDate = document.getElementById('pickupDate').value;
+      const pickupTime = document.getElementById('pickupTime').value;
+      const notes = document.getElementById('orderNotes').value.trim();
+      const totalPieces = getTotalPieces();
+
+      if (!customerName) {
+        showFeedback('Por favor, informe o nome do cliente antes de enviar.', 'error');
+        document.getElementById('customerName').focus();
+        return null;
+      }
+
+      if (!pickupDate) {
+        showFeedback('Por favor, selecione a data da retirada.', 'error');
+        document.getElementById('pickupDate').focus();
+        return null;
+      }
+
+      if (totalPieces < MIN_PIECES) {
+        showFeedback(
+          `O pedido mínimo é de ${MIN_PIECES} peças. Você selecionou ${totalPieces} ${totalPieces === 1 ? 'peça' : 'peças'} até o momento.`,
+          'warning'
+        );
+        return null;
+      }
+
+      const selectedSalgados = MENU_DATA.salgados
+        .filter((item) => quantities[item.id] > 0)
+        .map((item) => `• ${quantities[item.id]}x ${item.name}`);
+
+      const selectedPaezinhos = MENU_DATA.paezinhos
+        .filter((item) => quantities[item.id] > 0)
+        .map((item) => `• ${quantities[item.id]}x Pãozinho (${item.name})`);
+
+      const lines = [
+        '🥟 *NOVO PEDIDO DE ENCOMENDA – SALGADOS DA LU*',
+        '',
+        `👤 *Cliente:* ${customerName}`,
+        `📅 *Data da retirada:* ${formatDateBR(pickupDate)}`,
+      ];
+
+      if (pickupTime) {
+        lines.push(`⏰ *Horário previsto:* ${pickupTime}`);
+      }
+
+      lines.push('', '📝 *Itens do Pedido:*');
+
+      if (selectedSalgados.length > 0) {
+        lines.push(...selectedSalgados);
+      }
+
+      if (selectedPaezinhos.length > 0) {
+        if (selectedSalgados.length > 0) lines.push('');
+        lines.push('🥖 *Pãezinhos com Recheios Especiais:*');
+        lines.push(...selectedPaezinhos);
+      }
+
+      lines.push('', `📦 *Total:* ${totalPieces} peças`);
+
+      if (notes) {
+        lines.push('', `💬 *Observações:* ${notes}`);
+      }
+
+      lines.push('', '_Aguardo confirmação da encomenda!_ 💛');
+
+      return lines.join('\n');
+    }
+
+    /**
+     * Inicialização da página e eventos
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Define data mínima como hoje para evitar datas passadas
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('pickupDate').setAttribute('min', today);
+
+      // Renderiza categorias do cardápio
+      renderMenuGroup(MENU_DATA.salgados, 'salgadosList');
+      renderMenuGroup(MENU_DATA.paezinhos, 'paezinhosList');
+      updateSummaryBar();
+
+      // Delegação de cliques para botões + e -
+      document.body.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        const current = quantities[id] || 0;
+
+        if (action === 'increase') {
+          updateItemQuantity(id, current + 1);
+        } else if (action === 'decrease') {
+          updateItemQuantity(id, current - 1);
+        }
+      });
+
+      // Digitação direta nos campos numéricos
+      document.body.addEventListener('input', (event) => {
+        if (event.target.matches('input[type="number"][data-id]')) {
+          const id = event.target.getAttribute('data-id');
+          updateItemQuantity(id, event.target.value);
+        }
+      });
+
+      // Enviar pedido diretamente para o WhatsApp
+      document.getElementById('sendWhatsappBtn').addEventListener('click', () => {
+        const message = buildFormattedOrderMessage();
+        if (!message) return;
+
+        const encoded = encodeURIComponent(message);
+        const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`;
+        showFeedback('Abrindo o WhatsApp com o seu pedido pronto para envio...', 'success');
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      // Botão alternativo para copiar o texto formatado
+      document.getElementById('copyOrderBtn').addEventListener('click', () => {
+        const message = buildFormattedOrderMessage();
+        if (!message) return;
+
+        try {
+          const tempTextarea = document.createElement('textarea');
+          tempTextarea.value = message;
+          tempTextarea.style.position = 'fixed';
+          tempTextarea.style.opacity = '0';
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempTextarea);
+          showFeedback('Texto do pedido copiado! Agora basta colar na conversa do WhatsApp.', 'success');
+        } catch (err) {
+          showFeedback('Não foi possível copiar automaticamente. Use o botão verde Enviar Pedido no WhatsApp.', 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
